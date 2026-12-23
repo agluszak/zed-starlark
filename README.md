@@ -15,6 +15,13 @@ Open `example/example.bzl` and go to the definition of `cool_fn` to check
 navigation into `lib.bzl`. The first launch downloads the server. Later
 launches reuse the installed binary.
 
+## File icons
+
+Select **Zed + Bazel** in the icon theme picker or set `"icon_theme": "Zed + Bazel"`
+in Zed settings. The theme adds icons for build files, modules, Starlark source,
+Bazel settings and version pins. Other files use Zed’s default icons, including
+the lock icon for `MODULE.bazel.lock`.
+
 ## Configure the language servers
 
 Starpls starts by default. To use a local server, set `lsp.starpls.binary.path`

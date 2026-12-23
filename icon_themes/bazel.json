@@ -1,0 +1,35 @@
+{
+  "name": "Zed + Bazel",
+  "author": "Starlark extension contributors",
+  "themes": [
+    {
+      "name": "Zed + Bazel",
+      "appearance": "dark",
+      "file_stems": {
+        "BUILD": "bazel",
+        "BUILD.bazel": "bazel",
+        "MODULE.bazel": "bazel-module",
+        "REPO.bazel": "bazel-module",
+        "VENDOR.bazel": "bazel-module",
+        ".bazelrc": "bazel-config",
+        ".bazelignore": "bazel-config",
+        ".bazeliskrc": "bazel-config",
+        ".bazelversion": "bazel-version"
+      },
+      "file_suffixes": {
+        "bazelrc": "bazel-config",
+        "bzl": "starlark",
+        "star": "starlark",
+        "sky": "starlark",
+        "cquery": "starlark"
+      },
+      "file_icons": {
+        "bazel": { "path": "icons/bazel.svg" },
+        "bazel-module": { "path": "icons/bazel-module.svg" },
+        "bazel-config": { "path": "icons/bazel-config.svg" },
+        "bazel-version": { "path": "icons/bazel-version.svg" },
+        "starlark": { "path": "icons/starlark.svg" }
+      }
+    }
+  ]
+}
