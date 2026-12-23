@@ -7,12 +7,12 @@ pre_bump_hooks = [
     "cargo clippy",
     "cargo fmt --all",
     "cargo set-version {{version}}",
-    "cargo build --release",
+    "cargo build --release --target wasm32-wasip2",
 ]
 post_bump_hooks = [
     "git push",
     "git push origin {{version}}",
-    "gh release create {{version}} --verify-tag",
+    "gh release create {{version}} --verify-tag --repo agluszak/zed-starlark",
 ]
 pre_package_bump_hooks = []
 post_package_bump_hooks = []

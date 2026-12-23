@@ -1,5 +1,5 @@
-let version = open cargo.toml | get package.version;
-rm -rf extensions;
+let version = open Cargo.toml | get package.version;
+if ("extensions" | path exists) { error make {msg: "The extensions directory already exists"} }
 gh repo clone zed-industries/extensions;
 open extensions/extensions.toml --raw
     | str replace --multiline '(submodule\s*=\s*"extensions/starlark"\s+version\s*=\s*)(".*")' $'${1}"($version)"'

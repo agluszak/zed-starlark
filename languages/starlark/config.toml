@@ -2,13 +2,14 @@ name = "Starlark"
 grammar = "starlark"
 path_suffixes = [
     "star",
+    "sky",
+    "cquery",
     "bzl",
     "bxl",
     "REPO.bazel",
     "BUILD.bazel",
     "MODULE.bazel",
-    "WORKSPACE",
-    "WORKSPACE.bzlmod",
+    "VENDOR.bazel",
     "BUILD",
     "PACKAGE",
     "BUCK",
@@ -62,4 +63,4 @@ brackets = [
 
 auto_indent_using_last_non_empty_line = false
 increase_indent_pattern = ":\\s*$"
-decrease_indent_pattern = "^\\s*(else|elif|except|finally)\\b.*:"
+decrease_indent_pattern = "^\\s*(else|elif)\\b.*:"

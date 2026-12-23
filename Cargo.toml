@@ -1,9 +1,9 @@
 [package]
 name = "zed_starlark"
-version = "0.4.1"
-edition = "2021"
+version = "0.4.2"
+edition = "2024"
 publish = false
-license = "Apache-2.0"
+license = "MIT"
 
 [lib]
 path = "src/starlark.rs"
@@ -13,4 +13,4 @@ crate-type = ["cdylib"]
 zed_extension_api = "0.7.0"
 
 [build-dependencies]
-toml_edit = "0.25.3"
+toml_edit = "0.25.22"

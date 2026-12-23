@@ -1,40 +1,26 @@
-# Starlark / Bazel support for Zed
+# Starlark and Bazel for Zed
 
-* [Starpls](https://github.com/withered-magic/starpls) LSP for starlark, bazel, and buck files.
-* [Buck2](https://buck2.build/) LSP for buck files.
-* Tree sitter syntax for [starlark](https://github.com/tree-sitter-grammars/tree-sitter-starlark) _and_ [bazelrc](https://github.com/zaucy/tree-sitter-bazelrc) files
-* [Tilt](https://tilt.dev/) LSP for Tiltfiles.
+This fork downloads [Starpls v0.1.23](https://github.com/agluszak/starpls/releases/tag/v0.1.23)
+on Linux x86-64 and ARM64 (glibc 2.28+). It highlights Starlark and bazelrc
+files and supports optional Buck2 and Tilt language servers.
 
-## Configure the LSP
+## Install this fork
 
-By default, the extension only loads the Starpls LSP. If your project uses Buck2 or Tilt, you must manually enable the corresponding LSP in your zed settings
+1. Clone [agluszak/zed-starlark](https://github.com/agluszak/zed-starlark).
+2. In Zed, run **zed: install dev extension** and select the checkout.
+3. For Bazel projects, put Bazel 9+ or Bazelisk on PATH and open the directory
+   containing `MODULE.bazel`. The [example](example) pins Bazel 9.4.0.
 
-To use buck2:
+Open `example/example.bzl` and go to the definition of `cool_fn` to check
+navigation into `lib.bzl`. The first launch downloads the server. Later
+launches reuse the installed binary.
 
-```json
-{
-  "languages": {
-    "Starlark": {
-      "language_servers": ["buck2-lsp", "!starpls", "!tilt"]
-    }
-  }
-}
-```
+## Configure the language servers
 
-To use tilt:
-
-```json
-{
-  "languages": {
-    "Starlark": {
-      "language_servers": ["tilt", "!starpls", "!buck2-lsp"]
-    }
-  }
-}
-```
-
-You can override the path to the LSP binary and its arguments by adding a `binary`
-section to your LSP settings (this works for all of `starpls`, `buck2-lsp`, and `tilt`):
+Starpls starts by default. To use a local server, set `lsp.starpls.binary.path`
+to its absolute path. This also works on platforms without a managed download.
+You can set `arguments` and `env` independently. Specifying `arguments`
+replaces the default arguments, so include `server` when passing Starpls server flags.
 
 ```json
 {
@@ -48,3 +34,42 @@ section to your LSP settings (this works for all of `starpls`, `buck2-lsp`, and 
   }
 }
 ```
+
+To opt into Buck2 or Tilt, install the corresponding CLI and choose its server
+in your Zed project settings.
+
+### Buck2
+
+```json
+{
+  "languages": {
+    "Starlark": {
+      "language_servers": ["buck2-lsp", "!starpls", "!tilt"]
+    }
+  }
+}
+```
+
+### Tilt
+
+```json
+{
+  "languages": {
+    "Starlark": {
+      "language_servers": ["tilt", "!starpls", "!buck2-lsp"]
+    }
+  }
+}
+```
+
+## Development
+
+```sh
+rustup target add wasm32-wasip2
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release --target wasm32-wasip2
+```
+
+See [follow-up work](FOLLOW_UPS.md) for platform support and release checks.

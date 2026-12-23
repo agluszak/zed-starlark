@@ -188,38 +188,26 @@
 [
   "as"
   "async"
-  "await"
   "break"
-  "class"
   "continue"
   "def"
   "elif"
   "else"
-  "except"
   "exec"
-  "finally"
   "for"
-  "from"
-  "global"
   "if"
-  "import"
   "lambda"
-  "nonlocal"
   "pass"
   "print"
-  "raise"
   "return"
-  "try"
   "while"
   "with"
-  "yield"
 ] @keyword
 
-; Definition keywords def, class, async def, lambda
+; Definition keywords
 [
   "async"
   "def"
-  "class"
   "lambda"
 ] @keyword.definition
 
