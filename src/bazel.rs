@@ -2,9 +2,9 @@ use zed_extension_api::{self as zed, Result, serde_json::Value, settings::LspSet
 
 mod starpls;
 
-struct StarlarkExtension;
+struct BazelExtension;
 
-impl zed::Extension for StarlarkExtension {
+impl zed::Extension for BazelExtension {
     fn new() -> Self {
         Self
     }
@@ -57,4 +57,4 @@ impl zed::Extension for StarlarkExtension {
     }
 }
 
-zed::register_extension!(StarlarkExtension);
+zed::register_extension!(BazelExtension);

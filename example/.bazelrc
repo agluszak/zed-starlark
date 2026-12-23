@@ -1,0 +1,2 @@
+# Hover over --jobs to see this workspace's Bazel documentation.
+build:example --jobs=4

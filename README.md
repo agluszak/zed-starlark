@@ -1,4 +1,6 @@
-# Starlark and Bazel for Zed
+# Bazel for Zed
+
+Maintained by [Andrzej Głuszak](https://github.com/agluszak), based on the [Starlark extension by Ezekiel Warren](https://github.com/zaucy/zed-starlark).
 
 This fork downloads [Starpls v0.1.23](https://github.com/agluszak/starpls/releases/tag/v0.1.23)
 on Linux x86-64 and ARM64 (glibc 2.28+). It highlights Starlark and bazelrc
@@ -14,6 +16,14 @@ files and supports optional Buck2 and Tilt language servers.
 Open `example/example.bzl` and go to the definition of `cool_fn` to check
 navigation into `lib.bzl`. The first launch downloads the server. Later
 launches reuse the installed binary.
+
+## Bazel features
+
+- In a BUILD file, open the outline to jump to a rule or macro with a literal `name`. Try `starlark_sources` in [the example](example/BUILD.bazel).
+- In [example/.bazelrc](example/.bazelrc), hover over `--jobs` or type `build --jo`. Suggestions follow the command and configuration prefix. Starpls reads the flags and descriptions from the Bazel executable selected for the worktree.
+- To follow a project's `.bazelversion`, use Bazelisk as `bazel` or set the server arguments to `["server", "--bazel_path", "/path/to/bazelisk"]`.
+
+The managed download still uses v0.1.23. Flag help, automatic loads, and cross-file rename require the newer Starpls development build. Set `lsp.starpls.binary.path` to that binary until the next release.
 
 ## File icons
 

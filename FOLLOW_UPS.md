@@ -8,6 +8,6 @@
 
 ## Editor features
 
-- Show Bazel targets in the outline. The current query captures function definitions only. Capture the literal `name` argument of top-level rule calls and reuse it for build and test tasks.
+- Reuse the outline’s target names for build and test tasks.
 - Support Buildifier formatting with a project-selected executable and pass the filename so it can distinguish BUILD, MODULE and .bzl files.
 - Check extension reloads with multiple open projects. On Zed 1.33.0, reloading the development extension stopped both Starpls processes. A newly opened project started Starpls, but the existing projects did not restart it automatically.

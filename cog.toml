@@ -23,7 +23,7 @@ post_package_bump_hooks = []
 
 [changelog]
 path = "CHANGELOG.md"
-authors = [{ signature = "Ezekiel Warren", username = "zaucy" }]
+authors = [{ signature = "Andrzej Głuszak", username = "agluszak" }, { signature = "Ezekiel Warren", username = "zaucy" }]
 
 [bump_profiles]
 

@@ -1,6 +1,6 @@
 {
   "name": "Zed + Bazel",
-  "author": "Starlark extension contributors",
+  "author": "Bazel extension contributors",
   "themes": [
     {
       "name": "Zed + Bazel",

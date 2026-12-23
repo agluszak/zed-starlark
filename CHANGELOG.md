@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## 0.5.0 (unreleased)
+
+- Rename the extension to Bazel and add the Zed + Bazel icon theme.
+- Show BUILD targets in the outline and connect bazelrc files to Starpls.
+
 - - -
 ## 0.4.1 - 2026-03-01
 #### Bug Fixes

@@ -1,12 +1,13 @@
 [package]
-name = "zed_starlark"
-version = "0.4.2"
+name = "zed_bazel"
+version = "0.5.0"
 edition = "2024"
+authors = ["Andrzej Głuszak", "Ezekiel Warren <ezekiel@seaube.com>"]
 publish = false
 license = "MIT"
 
 [lib]
-path = "src/starlark.rs"
+path = "src/bazel.rs"
 crate-type = ["cdylib"]
 
 [dependencies]
