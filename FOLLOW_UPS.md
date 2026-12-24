@@ -8,7 +8,9 @@
 
 ## Editor features
 
-- Reuse the outline’s target names for build and test tasks.
+- Track the [Bazel IDE roadmap](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md#bazel-ide-roadmap) in Starpls. In a sibling checkout see `../starpls/FOLLOW_UPS.md`.
+- Check workspace search, completion details, quick fixes, inlay hints, semantic tokens and clickable labels and imports in Zed. Keep analysis in Starpls and use Zed’s existing LSP UI.
+- Improve outline grouping and symbol presentation. Build/run tasks, build-event diagnostics and snippets are out of scope.
 - Support Buildifier formatting with a project-selected executable and pass the filename so it can distinguish BUILD, MODULE and .bzl files.
 
 ## Multi-project reload check

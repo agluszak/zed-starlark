@@ -31,6 +31,8 @@ server after replacing the executable.
 - In [example/.bazelrc](example/.bazelrc), hover over `--jobs` or type `build --jo`. Suggestions follow the command and configuration prefix. Starpls reads the flags and descriptions from the Bazel executable selected for the worktree.
 - To follow a project's `.bazelversion`, use Bazelisk as `bazel` or set the server arguments to `["server", "--bazel_path", "/path/to/bazelisk"]`.
 
+With the development server, use Zed’s project symbol search to jump to a BUILD target by label or to a top-level Starlark definition.
+
 The development server automatically infers rule contexts, analyzes control flow, completes generated labels and follows re-exports. Remove older experimental arguments from local server settings.
 
 The managed download still uses v0.1.23. Flag help, automatic loads, and cross-file rename require the newer Starpls development build. Set `lsp.starpls.binary.path` to that binary until the next release.
