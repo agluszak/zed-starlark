@@ -4,7 +4,7 @@
 - Separate the Linux release job from the full native build matrix in Starpls. The current tag workflow waits for every runner, so a queued macOS build can block publishing a verified Linux binary.
 - Exercise the development extension inside Zed in CI, including first installation, an offline restart, two projects with different server settings and navigation between the example files. The current tests cannot catch changes in Zed’s extension host or UI.
 - Review registry publishing before using `publish.nu`. The upstream registry tracks a different repository. A fork needs a registry entry pointing at its own repository and a release process that cannot accidentally update the upstream extension.
-- See [Starpls follow-up work](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md) for the rules_rs evaluation and backend changes.
+- See [Starpls follow-up work](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md) for backend limitations and indexing benchmarks.
 
 ## Editor features
 
