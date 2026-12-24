@@ -1,0 +1,37 @@
+name: Linux editor
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  zed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+      - name: Build development extension
+        run: |
+          rustup target add wasm32-wasip2
+          cargo test --locked
+          cargo build --locked --release --target wasm32-wasip2
+          cp target/wasm32-wasip2/release/zed_bazel.wasm extension.wasm
+          curl -fsSL https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz | tar -xz
+          python3 - <<'PY'
+          import pathlib, subprocess, tomllib
+          for name, spec in tomllib.loads(pathlib.Path("extension.toml").read_text())["grammars"].items():
+              repo = pathlib.Path("grammars") / name
+              subprocess.run(["git", "clone", "--no-checkout", spec["repository"], repo], check=True)
+              subprocess.run(["git", "-C", repo, "checkout", spec["commit"]], check=True)
+              src = repo / "src"
+              subprocess.run(["wasi-sdk-34.0-x86_64-linux/bin/clang", "-fPIC", "-shared", "-Os",
+                  f"-Wl,--export=tree_sitter_{name}", "-Wl,--max-memory=4294967296",
+                  "-o", repo.with_suffix(".wasm"), "-I", src, *src.glob("*.c")], check=True)
+          PY
+      - name: Exercise Zed with software rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool mesa-vulkan-drivers libxkbcommon-x11-0
+          curl -fsSL https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-linux-x86_64.tar.gz | tar -xz
+          ZED_EDITOR="$PWD/zed.app/libexec/zed-editor" tools/test-zed

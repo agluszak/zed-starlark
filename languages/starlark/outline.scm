@@ -15,3 +15,12 @@
           name: (identifier) @_key
           value: (string (string_content) @name))
         (#eq? @_key "name"))) @item))
+
+; Named declarations and module extension handles.
+(module
+  (expression_statement
+    (assignment
+      left: (identifier) @name
+      right: (call
+        function: (identifier) @context
+        (#match? @context "^(rule|macro|provider|repository_rule|aspect|module_extension|use_extension|use_repo_rule|transition|tag_class)$")))) @item)

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Stage a reviewed fork release in an existing local registry clone."""
+
+import argparse
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("registry", type=Path)
+args = parser.parse_args()
+root = Path(__file__).resolve().parents[1]
+registry = args.registry.resolve()
+extension = tomllib.loads((root / "extension.toml").read_text())
+version = extension["version"]
+repository = "https://github.com/agluszak/zed-starlark"
+submodule = "extensions/bazel"
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", registry, *args], text=True).strip()
+
+
+def require(condition, reason):
+    if not condition:
+        raise SystemExit(reason)
+
+
+require(
+    extension["id"] == "bazel" and extension["repository"] == repository,
+    "Unexpected extension identity",
+)
+require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Expected a stable version")
+require(
+    version == tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"],
+    "Manifest versions differ",
+)
+require(not git("status", "--porcelain"), "Start with a clean registry checkout")
+manifest = registry / "extensions.toml"
+text = manifest.read_text()
+entry = tomllib.loads(text).get("bazel", {})
+require(entry.get("submodule") == submodule, "Registry lacks a separate bazel entry")
+require(
+    git(
+        "config", "-f", ".gitmodules", "--get", f"submodule.{submodule}.url"
+    ).removesuffix(".git")
+    == repository,
+    "Registry points elsewhere",
+)
+require(
+    tuple(map(int, version.split("."))) > tuple(map(int, entry["version"].split("."))),
+    "Version must increase",
+)
+updated, count = re.subn(
+    r'(?ms)(^\[bazel\]\s*[^\[]*?^version\s*=\s*")[^"]+(")',
+    lambda m: m[1] + version + m[2],
+    text,
+)
+require(count == 1, "Cannot identify version in the bazel table")
+entry["version"] = version
+require(tomllib.loads(updated)["bazel"] == entry, "Unexpected registry edit")
+git("submodule", "update", "--init", "--", submodule)
+require(
+    git("-C", submodule, "remote", "get-url", "origin").removesuffix(".git")
+    == repository,
+    "Unexpected submodule remote",
+)
+tag = f"refs/tags/v{version}"
+git("-C", submodule, "fetch", "origin", tag)
+release = git("-C", submodule, "rev-parse", "FETCH_HEAD^{commit}")
+require(
+    tomllib.loads(git("-C", submodule, "show", release + ":extension.toml"))
+    == extension,
+    "Release manifest differs",
+)
+git("-C", submodule, "checkout", "--detach", release)
+manifest.write_text(updated)
+git("add", "--", "extensions.toml", submodule)
+print("Review the staged changes with git diff --cached --submodule")

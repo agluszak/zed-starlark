@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Exercise the development extension in a private X server and Zed profile."""
+
+import contextlib
+import json
+import os
+import shutil
+import subprocess as sp
+import tempfile
+import time
+from pathlib import Path
+
+checkout = Path(__file__).resolve().parents[1]
+editor = os.environ.get(
+    "ZED_EDITOR", str(Path.home() / ".local/zed.app/libexec/zed-editor")
+)
+bazel = os.environ.get("BAZEL", shutil.which("bazelisk") or shutil.which("bazel"))
+assert bazel
+
+
+def wait(check, timeout=60):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if result := check():
+            return result
+        time.sleep(0.2)
+    raise RuntimeError(f"Zed did not reach expected state. {logs()[-1600:]}")
+
+
+def logs():
+    return log.read_text() if log.exists() else ""
+
+
+def x(*args):
+    return sp.run(
+        ["xdotool", *args], capture_output=True, text=True, env=env, check=False
+    ).stdout.strip()
+
+
+def servers(pid):
+    children = []
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if (
+                int((proc / "stat").read_text().split()[3]) == pid
+                and (proc / "exe").resolve().name == "starpls"
+            ):
+                children.append(((proc / "cwd").resolve(), (proc / "exe").resolve()))
+        except (OSError, ValueError, IndexError):
+            pass
+    return dict(children)
+
+
+@contextlib.contextmanager
+def launch(*projects, offline=False):
+    settings = env.copy()
+    if offline:
+        settings.update(
+            https_proxy="http://127.0.0.1:1",
+            HTTPS_PROXY="http://127.0.0.1:1",
+            NO_PROXY="",
+            no_proxy="",
+        )
+    with sp.Popen(
+        [
+            editor,
+            "--user-data-dir",
+            data,
+            *[f for p in projects for f in (p, p / "example.bzl")],
+        ],
+        env=settings,
+        stderr=sp.DEVNULL,
+        stdout=sp.DEVNULL,
+    ) as process:
+        try:
+            win = wait(
+                lambda: x(
+                    "search", "--onlyvisible", "--pid", str(process.pid)
+                ).splitlines()
+            )
+            for window in win:
+                x("windowfocus", window)
+                time.sleep(0.7)
+                if "is not trusted" in logs():
+                    x("key", "Return")
+            yield process.pid
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=8)
+            except sp.TimeoutExpired:
+                process.kill()
+
+
+with (
+    tempfile.TemporaryDirectory(prefix="bazel-zed-") as directory,
+    contextlib.ExitStack() as stack,
+):
+    root = Path(directory)
+    data = root / "profile"
+    log = data / "logs/Zed.log"
+    env = dict(
+        os.environ,
+        ZED_ALLOW_EMULATED_GPU="1",
+        XDG_CONFIG_HOME=str(root / "config"),
+        XDG_DATA_HOME=str(root / "data"),
+    )
+    env.pop("WAYLAND_DISPLAY", None)
+    with tempfile.TemporaryFile() as output:
+        xvfb = sp.Popen(
+            [
+                "Xvfb",
+                "-displayfd",
+                str(output.fileno()),
+                "-screen",
+                "0",
+                "1280x900x24",
+                "-nolisten",
+                "tcp",
+            ],
+            pass_fds=[output.fileno()],
+        )
+        stack.callback(xvfb.wait)
+        stack.callback(xvfb.terminate)
+        env["DISPLAY"] = ":" + wait(
+            lambda: os.pread(output.fileno(), 30, 0).decode().strip()
+        )
+    installed = data / "extensions/installed"
+    installed.mkdir(parents=True)
+    (installed / "bazel").symlink_to(checkout)
+    (data / "config").mkdir()
+    common = {
+        "auto_update": False,
+        "restore_on_startup": "none",
+        "telemetry": {"diagnostics": False, "metrics": False},
+        "lsp": {
+            "starpls": {"binary": {"arguments": ["server", "--bazel_path", bazel]}}
+        },
+    }
+    (data / "config/settings.json").write_text(json.dumps(common))
+    a, b = root / "first", root / "second"
+    for project in (a, b):
+        project.mkdir()
+        for file in (
+            "example.bzl",
+            "lib.bzl",
+            "BUILD.bazel",
+            "MODULE.bazel",
+            ".bazelversion",
+        ):
+            shutil.copy(checkout / "example" / file, project)
+        sp.run(
+            [bazel, "info", "build-language"],
+            cwd=project,
+            check=True,
+            stdout=sp.DEVNULL,
+        )
+        stack.callback(sp.run, [bazel, "shutdown"], cwd=project, timeout=40)
+    with launch(a) as pid:
+        binary = wait(lambda: servers(pid).get(a))
+        assert binary.is_relative_to(data / "extensions/work/bazel")
+        mtime = binary.stat().st_mtime_ns
+        for _ in range(10):
+            x(
+                "key",
+                "ctrl+Home",
+                "Down",
+                "Down",
+                "Down",
+                "Home",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "Right",
+                "F12",
+            )
+            time.sleep(1)
+            if x("search", "--name", "lib.bzl"):
+                break
+        else:
+            raise AssertionError("Go to definition did not open lib.bzl")
+    override = root / "custom/starpls"
+    override.parent.mkdir()
+    shutil.copy(binary, override)
+    (b / ".zed").mkdir()
+    (b / ".zed/settings.json").write_text(
+        json.dumps(
+            {
+                "lsp": {
+                    "starpls": {
+                        "binary": {
+                            "path": str(override),
+                            "arguments": ["server", "--bazel_path", bazel],
+                        }
+                    }
+                }
+            }
+        )
+    )
+    with launch(a, b, offline=True) as pid:
+        wait(lambda: servers(pid) == {a: binary, b: override})
+        assert binary.stat().st_mtime_ns == mtime
+        time.sleep(3)
+        assert servers(pid) == {a: binary, b: override}
+print("Zed managed install, navigation, cached restart and worktree settings passed")

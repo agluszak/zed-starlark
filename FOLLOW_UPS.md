@@ -1,17 +1,13 @@
 # Follow-up work
 
 - Add managed macOS and Windows downloads once the [Starpls fork](https://github.com/agluszak/starpls) has native test results and verified release assets for those platforms. The current release covers Linux x86-64 and ARM64. Keep explicit binary paths available on all platforms.
-- Separate the Linux release job from the full native build matrix in Starpls. The current tag workflow waits for every runner, so a queued macOS build can block publishing a verified Linux binary.
-- Exercise the development extension inside Zed in CI, including first installation, an offline restart, two projects with different server settings and navigation between the example files. The current tests cannot catch changes in Zed’s extension host or UI.
-- Review registry publishing before using `publish.nu`. The upstream registry tracks a different repository. A fork needs a registry entry pointing at its own repository and a release process that cannot accidentally update the upstream extension.
-- See [Starpls follow-up work](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md) for backend limitations and indexing benchmarks.
 
-## Editor features
+## Linux editor checks
 
-- Track the [Bazel IDE roadmap](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md#bazel-ide-roadmap) in Starpls. In a sibling checkout see `../starpls/FOLLOW_UPS.md`.
-- Check workspace search, completion details, quick fixes, inlay hints, semantic tokens and clickable labels and imports in Zed. Keep analysis in Starpls and use Zed’s existing LSP UI.
-- Improve outline grouping and symbol presentation. Build/run tasks, build-event diagnostics and snippets are out of scope.
-- Support Buildifier formatting with a project-selected executable and pass the filename so it can distinguish BUILD, MODULE and .bzl files.
+- The Starpls tag workflow now selects Linux runners only. Branch and pull request builds retain the native matrix. No release was published during local verification.
+- `tools/test-zed` runs the built development extension in an isolated profile on Xvfb. It checks a first managed download, navigation from example.bzl to lib.bzl, a cached restart with an unreachable HTTPS proxy, and two projects with different executable paths. The test passed locally on Zed 1.33.0. The Linux workflow builds the extension and pinned grammars first.
+- The outline queries were checked against both grammars with examples of BUILD targets, definitions, module extensions, imports and named configurations. The development server’s LSP tests cover hints, semantic highlighting, links, refactorings, module intelligence, configuration edits and Buildifier formatting. See the [Starpls roadmap](https://github.com/agluszak/starpls/blob/main/FOLLOW_UPS.md#bazel-ide-roadmap).
+- `tools/prepare-registry /path/to/registry` checks the separate Bazel registration, fork URL, release tag and manifest before staging the submodule and version. `publish.nu` delegates to this helper. An upstream URL was rejected with a clean checkout in a local test. Publication still needs a registered fork and a matching release tag.
 
 ## Multi-project reload check
 

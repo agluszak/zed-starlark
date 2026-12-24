@@ -37,6 +37,27 @@ The development server automatically infers rule contexts, analyzes control flow
 
 The managed download still uses v0.1.23. Flag help, automatic loads, and cross-file rename require the newer Starpls development build. Set `lsp.starpls.binary.path` to that binary until the next release.
 
+### Development server features
+
+The outline includes rule, macro, provider and module extension definitions. In rc files it lists named configurations and imports. Follow a configuration to its definitions, preview expanded options on hover or use Rename to update references. Enable Zed’s inlay hints for inferred types and positional parameter names.
+
+To format on demand with a project-selected Buildifier, use the development server and set the following in `.zed/settings.json`. Replace both executable paths.
+
+```json
+{
+  "lsp": {
+    "starpls": {
+      "binary": {
+        "path": "/absolute/path/to/starpls",
+        "arguments": ["server", "--buildifier_path", "/absolute/path/to/buildifier"]
+      }
+    }
+  }
+}
+```
+
+Starpls reads local file registries and available lockfile versions. To fetch direct dependency metadata, add `"--registry_url", "https://bcr.bazel.build"` to the arguments. This sends direct dependency names to that registry via curl. Use a trusted registry for private projects.
+
 ## File icons
 
 Select **Zed + Bazel** in the icon theme picker or set `"icon_theme": "Zed + Bazel"`
