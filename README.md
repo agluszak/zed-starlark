@@ -17,6 +17,14 @@ Open `example/example.bzl` and go to the definition of `cool_fn` to check
 navigation into `lib.bzl`. The first launch downloads the server. Later
 launches reuse the installed binary.
 
+### Reloading a development extension
+
+Zed 1.33.0 can stop Starpls in all open projects when the extension reloads.
+If completions disappear, run **zed: restart language server** in each affected
+window. Reopening the project in a fresh Zed window also starts the server.
+For a server-only update, keep the extension installed and restart the language
+server after replacing the executable.
+
 ## Bazel features
 
 - In a BUILD file, open the outline to jump to a rule or macro with a literal `name`. Try `starlark_sources` in [the example](example/BUILD.bazel).
