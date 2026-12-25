@@ -52,7 +52,7 @@ def servers(pid):
 
 
 @contextlib.contextmanager
-def launch(*projects, offline=False):
+def launch(*projects, offline=False, source="example.bzl"):
     settings = env.copy()
     if offline:
         settings.update(
@@ -66,7 +66,7 @@ def launch(*projects, offline=False):
             editor,
             "--user-data-dir",
             data,
-            *[f for p in projects for f in (p, p / "example.bzl")],
+            *[f for p in projects for f in (p, p / source)],
         ],
         env=settings,
         stderr=sp.DEVNULL,
@@ -207,4 +207,46 @@ with (
         assert binary.stat().st_mtime_ns == mtime
         time.sleep(3)
         assert servers(pid) == {a: binary, b: override}
-print("Zed managed install, navigation, cached restart and worktree settings passed")
+    # Open Rust first, with no Cargo manifest, rust-project.json or Starpls
+    # process. Stand in for rules_rust so CI needs no Rust toolchain from Bazel.
+    rust = root / "rust"
+    rust.mkdir()
+    (rust / "MODULE.bazel").write_text('bazel_dep(name = "rules_rust")')
+    (rust / "main.rs").write_text("use dep::hello;\nfn main() { hello(); }\n")
+    (rust / "dep.rs").write_text("pub fn hello() {}\n")
+    discover = root / "fake bazel"
+    discover.write_text(
+        """#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+
+assert sys.argv[1] == "run"
+assert "@rules_rust//tools/rust_analyzer:discover_bazel_rust_project" in sys.argv
+assert json.loads(sys.argv[-1])["path"] == str(Path.cwd() / "main.rs")
+print(json.dumps({
+    "kind": "finished",
+    "buildfile": str(Path.cwd() / "MODULE.bazel"),
+    "project": {"crates": [
+        {"root_module": str(Path.cwd() / "main.rs"), "edition": "2021",
+         "deps": [{"crate": 1, "name": "dep"}]},
+        {"root_module": str(Path.cwd() / "dep.rs"), "edition": "2021", "deps": []},
+    ]},
+}))
+"""
+    )
+    discover.chmod(0o755)
+    common["lsp"]["starpls"]["binary"]["arguments"][-1] = str(discover)
+    common["lsp"]["rust-analyzer"] = {"binary": {"path": shutil.which("rust-analyzer")}}
+    (data / "config/settings.json").write_text(json.dumps(common))
+    with launch(rust, source="main.rs", offline=True) as pid:
+        for _ in range(20):
+            x("key", "ctrl+Home", "End", "Left", "Left", "F12")
+            time.sleep(1)
+            if x("search", "--name", "dep.rs"):
+                break
+        else:
+            raise AssertionError(f"Rust navigation failed. {logs()[-1600:]}")
+        assert not servers(pid)
+print(
+    "Zed managed install, navigation, cached restart, worktree settings and Rust discovery passed"
+)

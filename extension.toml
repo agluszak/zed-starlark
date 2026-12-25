@@ -8,7 +8,8 @@ repository = "https://github.com/agluszak/zed-starlark"
 
 [language_servers.starpls]
 name = "Starpls"
-languages = ["Starlark", "bazelrc"]
+languages = ["Starlark", "bazelrc", "Rust"]
+opt_in_languages = ["Rust"]
 
 [language_servers.buck2-lsp]
 name = "Buck2 LSP"

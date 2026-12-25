@@ -1,5 +1,6 @@
 use zed_extension_api::{self as zed, Result, serde_json::Value, settings::LspSettings};
 
+mod rust_analyzer;
 mod starpls;
 
 struct BazelExtension;
@@ -54,6 +55,28 @@ impl zed::Extension for BazelExtension {
         worktree: &zed::Worktree,
     ) -> Result<Option<Value>> {
         Ok(LspSettings::for_worktree(server.as_ref(), worktree)?.settings)
+    }
+
+    fn language_server_additional_initialization_options(
+        &mut self,
+        server: &zed::LanguageServerId,
+        target: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> Result<Option<Value>> {
+        rust_analyzer::options(server.as_ref(), target.as_ref(), worktree)
+    }
+
+    fn language_server_additional_workspace_configuration(
+        &mut self,
+        server: &zed::LanguageServerId,
+        target: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> Result<Option<Value>> {
+        // workspace/configuration asks for the "rust-analyzer" section.
+        Ok(
+            rust_analyzer::options(server.as_ref(), target.as_ref(), worktree)?
+                .map(|options| zed::serde_json::json!({"rust-analyzer": options})),
+        )
     }
 }
 

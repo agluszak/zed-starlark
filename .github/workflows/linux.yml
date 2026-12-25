@@ -14,6 +14,7 @@ jobs:
       - name: Build development extension
         run: |
           rustup target add wasm32-wasip2
+          rustup component add rust-analyzer
           cargo test --locked
           cargo build --locked --release --target wasm32-wasip2
           cp target/wasm32-wasip2/release/zed_bazel.wasm extension.wasm

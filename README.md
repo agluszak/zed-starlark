@@ -37,6 +37,50 @@ The development server automatically infers rule contexts, analyzes control flow
 
 The managed download still uses v0.1.23. Flag help, automatic loads, and cross-file rename require the newer Starpls development build. Set `lsp.starpls.binary.path` to that binary until the next release.
 
+### Rust in Bazel projects
+
+Open the directory containing `MODULE.bazel`, then open a Rust file. If the
+module references `rules_rust` and there is no root `Cargo.toml`, the extension
+configures Zed's built-in rust-analyzer to discover the crate graph through
+`@rules_rust//tools/rust_analyzer:discover_bazel_rust_project`. You don't need
+to generate `rust-project.json` or open a BUILD file first. If a generated
+`rust-project.json` already covers a file, rust-analyzer uses that graph.
+Move the generated file aside and restart rust-analyzer to switch to live
+Bazel discovery.
+
+Use a version of `rules_rust` that provides this target (tested with 0.76.2)
+and a rust-analyzer that supports `workspace.discoverConfig`. Discovery runs
+Bazel in the worktree and can fetch dependencies and build procedural macros
+and generated sources. The first run may take a few minutes. The command uses
+Starpls's `--bazel_path` if configured, then looks for `bazel` or `bazelisk`
+on PATH. If Zed opens a Rust file before it has passed on this configuration,
+rust-analyzer reports that it failed to discover a workspace. Reopen the file
+or open another one to start discovery. To supply your own project graph or discovery command, set
+`linkedProjects` or `workspace.discoverConfig` under
+`lsp.rust-analyzer.initialization_options` in Zed.
+
+To connect Rust code with Bazel targets, also run the development build of
+Starpls on Rust files. It is off by default. Add this to your user settings:
+
+```json
+{
+  "languages": {
+    "Rust": { "language_servers": ["rust-analyzer", "starpls", "..."] }
+  }
+}
+```
+
+Starpls then also starts in Rust projects without Bazel, where it reports that
+Bazel support is limited. To avoid that, put the setting in the project's
+`.zed/settings.json` instead. Project settings don't reach generated files,
+because Zed opens Bazel's output tree outside the project.
+
+F12 still goes to the Rust definition. Hover over an import to see the Bazel
+label and crate version behind it. Run `editor: go to declaration` to open the
+providing target from an import, the owning target from other code, or the
+generator from a generated file. On a label in a BUILD file, the same action
+opens the crate root.
+
 ### Development server features
 
 The outline includes rule, macro, provider and module extension definitions. In rc files it lists named configurations and imports. Follow a configuration to its definitions, preview expanded options on hover or use Rename to update references. Enable Zed’s inlay hints for inferred types and positional parameter names.
@@ -56,7 +100,7 @@ To format on demand with a project-selected Buildifier, use the development serv
 }
 ```
 
-Starpls reads local file registries and available lockfile versions. To fetch direct dependency metadata, add `"--registry_url", "https://bcr.bazel.build"` to the arguments. This sends direct dependency names to that registry via curl. Use a trusted registry for private projects.
+The development server checks Bazel module versions and exact `crate.spec` pins automatically. It sends versioned dependency names to the Bazel Central Registry and crates.io respectively, caching each lookup for 24 hours. A custom `--registry` in the workspace rc disables the default BCR lookup. Use `--registry_url` to select a trusted HTTPS Bazel registry.
 
 ## File icons
 
